@@ -9,7 +9,6 @@ import io.github.kusoroadeolu.clique.parser.MarkupParser;
 import java.util.List;
 
 import static io.github.kusoroadeolu.clique.internal.utils.Constants.ZERO;
-import static io.github.kusoroadeolu.clique.internal.utils.MiscUtils.parseToCell;
 
 @InternalApi(since = "3.2.0")
 public sealed interface FrameNode permits FrameNode.StringNode, FrameNode.ComponentNode {
@@ -36,7 +35,7 @@ public sealed interface FrameNode permits FrameNode.StringNode, FrameNode.Compon
 
     //For raw strings, we need to handle the case in which the string has markup, however for components, when we call the get method, they apply their markup so it's good
     static List<Cell> splitLines(String str, MarkupParser parser){
-        return str.lines().map(s -> parseToCell(s, parser)).toList();
+        return MiscUtils.parseToLines(str, parser);
     }
 
 
