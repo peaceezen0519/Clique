@@ -69,4 +69,22 @@ class CharWidthTest {
         // Soft Hyphen
         assertEquals(0, CharWidth.of("\u00AD"), "Soft hyphen should be width 0");
     }
+
+    @ParameterizedTest
+    @CsvSource({
+            "\u1112\u1161\u11ab, 2",             // 한 as separate letters, like in file names on macOS
+            "\ud55c, 2",                         // 한 as one character
+            "\u0928\u092e\u0938\u094d\u0924\u0947, 4", // Hindi: नमस्ते
+            "\u0ba4\u0bae\u0bbf\u0bb4\u0bcd, 4",   // Tamil: தமிழ், with one mark that takes a column
+            "\u0644\u064e, 1",                   // Arabic with a vowel mark
+            "\u0628\u08f0, 1",                   // Arabic Extended-A
+            "\u304b\u3099, 2",                   // か with a separate voiced sound mark
+            "\ufe35, 2",                         // Vertical form of a parenthesis
+            "\ud81c\udc00, 2",                   // Tangut
+            "\ud880\udc00, 2",                   // CJK Extension G
+            "\u0141, 1"                          // Ł
+    })
+    void testOtherScripts(String input, int expectedWidth) {
+        assertEquals(expectedWidth, CharWidth.of(input), "Failed for sequence: " + input);
+    }
 }
