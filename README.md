@@ -25,23 +25,72 @@ A dependency-free and extensible CLI library for beautifying Java terminal appli
 
 ## Quick Start
 
+### Install
+
+Version 4.2.0, with the changes made in this copy, is not on Maven Central. You need Java 21 or newer and [Maven](https://maven.apache.org). This puts it in the Maven folder on your computer (`~/.m2`):
+
+```bash
+git clone --branch v4.2.0 https://github.com/peaceezen0519/Clique
+cd Clique
+mvn install -DskipTests
+```
+
+Then add it to your project. The original project's versions, up to 4.1.0, are on Maven Central and need only this step.
+
 ### Maven
 
 ```xml
 <dependency>
     <groupId>io.github.kusoroadeolu</groupId>
     <artifactId>clique-core</artifactId>
-    <version>4.1.0</version>
+    <version>4.2.0</version>
 </dependency>
 ```
 
 ### Gradle
 
 ```gradle
+repositories {
+    mavenLocal()
+    mavenCentral()
+}
+
 dependencies {
-    implementation 'io.github.kusoroadeolu:clique-core:4.1.0'
+    implementation 'io.github.kusoroadeolu:clique-core:4.2.0'
 }
 ```
+
+### Example
+
+```java
+import io.github.kusoroadeolu.clique.Clique;
+
+Clique.frame()
+    .title("Trip")
+    .nest("[bold]Next stops\nin spring[/]")
+    .nest(Clique.table()
+        .headers("City", "한국어")
+        .row("Seoul", "서울")
+        .row("Busan", "부산"))
+    .render();
+```
+
+This prints, with the first two lines in bold:
+
+```
+╭──────── Trip ────────╮
+│      Next stops      │
+│      in spring       │
+│  ┌───────┬────────┐  │
+│  │ City  │ 한국어 │  │
+│  ├───────┼────────┤  │
+│  │ Seoul │ 서울   │  │
+│  │ Busan │ 부산   │  │
+│  └───────┴────────┘  │
+╰──────────────────────╯
+```
+
+In a terminal, a Korean character is as wide as two Latin ones, so the borders line up there.
 
 ---
 
