@@ -4,8 +4,12 @@ import io.github.kusoroadeolu.clique.Clique;
 import io.github.kusoroadeolu.clique.configuration.ParserConfiguration;
 import io.github.kusoroadeolu.clique.configuration.TreeConfiguration;
 import io.github.kusoroadeolu.clique.exceptions.UnidentifiedStyleException;
+import io.github.kusoroadeolu.clique.internal.utils.AnsiDetector;
+import io.github.kusoroadeolu.clique.internal.utils.Constants;
 import io.github.kusoroadeolu.clique.parser.MarkupParser;
 import io.github.kusoroadeolu.clique.style.ColorCode;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import static io.github.kusoroadeolu.clique.components.Tree.CONNECTOR;
@@ -13,6 +17,16 @@ import static io.github.kusoroadeolu.clique.components.Tree.END_CONNECTOR;
 import static org.junit.jupiter.api.Assertions.*;
 
 class TreeTest {
+
+    @BeforeEach
+    void enableColors() {
+        AnsiDetector.enableCliqueColors();
+    }
+
+    @AfterEach
+    void detectColors() {
+        System.clearProperty(Constants.CLIQUE_COLOR);
+    }
 
     @Test
     void assertRoot_hasNoParent(){

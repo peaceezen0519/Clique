@@ -2,9 +2,11 @@ name: Verify Code
 
 on:
   push:
-    branches: [ "main", "dev" ]
+    branches: [ "**" ]
   pull_request:
-    branches: [ "main", "dev" ]
+
+permissions:
+  contents: read
 
 jobs:
   build:
