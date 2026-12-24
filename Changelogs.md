@@ -364,3 +364,14 @@ The public API is unchanged
 
 ## clique-spi [2.0.4] - 2026-11-11
 _(no changes noted)_
+
+## Clique [4.2.0] - 2026-12-24
+### Fixed
+- `COLORTERM` no longer switches colors on when the output goes to a file or another program. Set `CLICOLOR_FORCE=1` to get them there
+- `ProgressBar` now clears the rest of the line when it gets shorter
+- Text in Korean, Hindi, Tamil, Arabic and other scripts with separate marks is now measured correctly, so borders line up. This includes Korean file names on macOS
+- `Ink#gradient` no longer splits flags, joined emojis and letters with separate accents, and no longer breaks links
+- A style that goes over several lines now works in `Box` and `Frame`, and no longer colors the border of a `Frame`
+
+### Changed
+- The tests run on every push and pull request
