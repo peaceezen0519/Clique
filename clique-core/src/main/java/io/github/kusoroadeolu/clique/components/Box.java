@@ -166,10 +166,7 @@ public class Box implements Component {
     WidthAwareList resolveLines(){
         if (content == null || content.isEmpty()) return new WidthAwareList();
         var parser = configuration.getParser();
-        var cellList = content.lines()
-                .map(s -> MiscUtils.parseToCell(s, parser))
-                .toList();
-        return new WidthAwareList(cellList);
+        return new WidthAwareList(MiscUtils.parseToLines(content, parser));
     }
 
     private record Dimensions(int width, int height) {}

@@ -59,6 +59,13 @@ Clique.box()
     .render();
 ```
 
+A style can go over several lines. It stays on until it is reset:
+```java
+Clique.box()
+    .content("[red]Both lines\nare red[/], this is not")
+    .render();
+```
+
 ### Text Alignment
 
 Boxes support a range of text alignments, with the default being centered:

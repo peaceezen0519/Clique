@@ -9,13 +9,20 @@ import io.github.kusoroadeolu.clique.parser.MarkupParser;
 import io.github.kusoroadeolu.clique.spi.AnsiCode;
 import io.github.kusoroadeolu.clique.spi.RGBAnsiCode;
 import io.github.kusoroadeolu.clique.style.StyleBuilder;
+import io.github.kusoroadeolu.clique.style.StyleCode;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import static io.github.kusoroadeolu.clique.internal.utils.Constants.*;
 
 @InternalApi(since = "3.2.0")
 public final class MiscUtils {
+    private static final Pattern STYLE = Pattern.compile("\u001b\\[([0-9;:]*)m");
+
     private MiscUtils(){}
 
     public static void clearStringBuilder(StringBuilder sb) {
@@ -24,6 +31,37 @@ public final class MiscUtils {
 
     public static Cell parseToCell(String text, MarkupParser parser) {
         return new Cell(parser.getOriginalString(text), parser.parse(text));
+    }
+
+    /**
+     * Parses each line of the text. A style that is still on at the end of a line is
+     * switched off there, so that it doesn't reach the border, and on again in the next line.
+     */
+    public static List<Cell> parseToLines(String text, MarkupParser parser) {
+        final List<Cell> cells = new ArrayList<>();
+        final List<String> active = new ArrayList<>();
+
+        for (String line : text.lines().toList()) {
+            final String before = String.join(EMPTY, active);
+            final String styled = parser.parse(line);
+            updateActiveStyles(active, styled);
+            final String after = active.isEmpty() ? EMPTY : StyleCode.RESET.toString();
+            cells.add(new Cell(parser.getOriginalString(line), before + styled + after));
+        }
+
+        return cells;
+    }
+
+    private static void updateActiveStyles(List<String> active, String styled) {
+        final Matcher style = STYLE.matcher(styled);
+        while (style.find()) {
+            if (style.group(1).matches("0*")) {
+                active.clear();
+            } else {
+                active.remove(style.group());
+                active.add(style.group());
+            }
+        }
     }
 
     public static String parse(String text, MarkupParser parser) {
