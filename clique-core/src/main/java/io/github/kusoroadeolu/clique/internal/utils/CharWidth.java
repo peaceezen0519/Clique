@@ -17,12 +17,14 @@ public final class CharWidth {
     private static final byte[] BMP_WIDTHS = new byte[0x10000];
     // Sorted start values of supplementary plane wide ranges
     private static final int[] SUPPLEMENTARY_WIDE_STARTS = {
+            0x16FE0, 0x17000, 0x1AFF0,
             0x1F000, 0x1F100, 0x1F200, 0x1F300, 0x1F600, 0x1F680,
-            0x1F7E0, 0x1F900, 0x1FA00, 0x1FA70, 0x20000
+            0x1F7E0, 0x1F900, 0x1FA00, 0x1FA70, 0x20000, 0x30000
     };
     private static final int[] SUPPLEMENTARY_WIDE_ENDS = {
+            0x16FFF, 0x18DFF, 0x1B2FF,
             0x1F0FF, 0x1F1FF, 0x1F2FF, 0x1F5FF, 0x1F67F, 0x1F6FF,
-            0x1F7FF, 0x1F9FF, 0x1FA6F, 0x1FAFF, 0x2FA1F
+            0x1F7FF, 0x1F9FF, 0x1FA6F, 0x1FAFF, 0x2FFFD, 0x3FFFD
     };
 
     // Sorted start/end values of supplementary plane zero-width ranges
@@ -102,6 +104,8 @@ public final class CharWidth {
         // For U+2000-U+2BFF: only characters with East_Asian_Width=W or
         // Emoji_Presentation property (rendered as 2-wide by terminals).
         int[][] wideRanges = {
+                {0x1100, 0x115F}, {0xA960, 0xA97C}, // First letters of Korean syllables
+                {0x2329, 0x232A}, {0xFE10, 0xFE19}, {0xFE30, 0xFE52}, {0xFE54, 0xFE66}, {0xFE68, 0xFE6B},
                 // CJK and legacy wide blocks
                 {0x2E80, 0x2FDF}, {0x2FF0, 0x303E}, {0x3041, 0x33FF}, {0x3400, 0x4DBF},
                 {0x4E00, 0x9FFF}, {0xA000, 0xA4CF}, {0xAC00, 0xD7AF}, {0xF900, 0xFAFF},
@@ -123,6 +127,16 @@ public final class CharWidth {
                 BMP_WIDTHS[cp] = 2;
             }
         }
+
+        // The vowels and last letters of a Korean syllable are drawn into its first letter.
+        // macOS writes file names this way.
+        Arrays.fill(BMP_WIDTHS, 0x1160, 0x1200, (byte) 0);
+        Arrays.fill(BMP_WIDTHS, 0xD7B0, 0xD7FC, (byte) 0);
+
+        // Marks of all other scripts, also those inside the wide blocks
+        for (int cp = 0; cp < BMP_WIDTHS.length; cp++) {
+            if (isCombiningMark(cp)) BMP_WIDTHS[cp] = 0;
+        }
     }
 
     private CharWidth() {
@@ -140,7 +154,7 @@ public final class CharWidth {
         }
 
         // Supplementary plane: check zero-width first (skin tones overlap with emoji ranges)
-        if (inRanges(codePoint, SUPPLEMENTARY_ZERO_STARTS, SUPPLEMENTARY_ZERO_ENDS)) {
+        if (inRanges(codePoint, SUPPLEMENTARY_ZERO_STARTS, SUPPLEMENTARY_ZERO_ENDS) || isCombiningMark(codePoint)) {
             return 0;
         }
 
@@ -217,6 +231,12 @@ public final class CharWidth {
         }
 
         return width;
+    }
+
+    // A mark that is drawn on the character before it
+    private static boolean isCombiningMark(int cp) {
+        int type = Character.getType(cp);
+        return type == Character.NON_SPACING_MARK || type == Character.ENCLOSING_MARK;
     }
 
     private static boolean isModifier(int cp) {
