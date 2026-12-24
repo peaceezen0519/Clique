@@ -3,13 +3,28 @@ package io.github.kusoroadeolu.clique.components;
 import io.github.kusoroadeolu.clique.configuration.ItemListConfiguration;
 import io.github.kusoroadeolu.clique.configuration.ParserConfiguration;
 import io.github.kusoroadeolu.clique.exceptions.UnidentifiedStyleException;
+import io.github.kusoroadeolu.clique.internal.utils.AnsiDetector;
+import io.github.kusoroadeolu.clique.internal.utils.Constants;
 import io.github.kusoroadeolu.clique.parser.MarkupParser;
 import io.github.kusoroadeolu.clique.style.ColorCode;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class ItemListTest {
+
+    @BeforeEach
+    void enableColors() {
+        AnsiDetector.enableCliqueColors();
+    }
+
+    @AfterEach
+    void detectColors() {
+        System.clearProperty(Constants.CLIQUE_COLOR);
+    }
+
     @Test
     void assertThrow_onSelfNest(){
         var list = new ItemList();
