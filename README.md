@@ -1,3 +1,5 @@
+> **This is a copy of [Clique](https://github.com/kusoroadeolu/Clique) by Kusoro Adeolu.** Go there for updates, questions and issues.
+
 ![Supported JVM Versions](https://img.shields.io/badge/JVM-21+-brightgreen.svg?&logo=openjdk)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://github.com/kusoroadeolu/Clique/blob/main/LICENSE)
 [![No Color](https://img.shields.io/badge/no--color.org-compliant-blue)](https://no-color.org)
