@@ -4,6 +4,7 @@ package io.github.kusoroadeolu.clique.components;
 import io.github.kusoroadeolu.clique.configuration.EasingConfiguration;
 import io.github.kusoroadeolu.clique.configuration.ProgressBarConfiguration;
 import io.github.kusoroadeolu.clique.internal.documentation.Stable;
+import io.github.kusoroadeolu.clique.internal.utils.CharWidth;
 
 import java.io.PrintStream;
 import java.util.Objects;
@@ -12,6 +13,7 @@ import java.util.concurrent.TimeUnit;
 import static io.github.kusoroadeolu.clique.internal.utils.Constants.BLANK;
 import static io.github.kusoroadeolu.clique.internal.utils.Constants.ZERO;
 import static io.github.kusoroadeolu.clique.internal.utils.MiscUtils.parse;
+import static io.github.kusoroadeolu.clique.internal.utils.MiscUtils.stripAnsi;
 
 /**
  * A terminal progress bar component that tracks incremental progress toward a total.
@@ -44,6 +46,7 @@ public class ProgressBar implements Component {
     final ProgressBarConfiguration configuration;
     int currentTick;
     boolean isDone;
+    private int renderedWidth; // of the line that the next render overwrites
 
     private ProgressBar(
             int currentTick,
@@ -312,7 +315,8 @@ public class ProgressBar implements Component {
 
     /**
      * Renders the progress bar to the given {@link PrintStream} in place, using a
-     * carriage return ({@code \r}) to overwrite the current line.
+     * carriage return ({@code \r}) to overwrite the current line. When the bar is
+     * shorter than the last time, spaces overwrite the rest of the old line.
      *
      * <p>When {@link #isDone()} is {@code true}, a newline is appended after the final
      * render to advance the cursor past the completed bar.
@@ -321,9 +325,12 @@ public class ProgressBar implements Component {
      */
     @Override
     public void render(PrintStream printStream) {
-        printStream.print("\r" + get());
+        String bar = get();
+        int width = CharWidth.of(stripAnsi(bar.substring(bar.lastIndexOf('\n') + 1)));
+        printStream.print("\r" + bar + BLANK.repeat(Math.max(ZERO, renderedWidth - width)));
         if (isDone) printStream.println();
         printStream.flush();
+        renderedWidth = isDone ? ZERO : width;
     }
 
 
