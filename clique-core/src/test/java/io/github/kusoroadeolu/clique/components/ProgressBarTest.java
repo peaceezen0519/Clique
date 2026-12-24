@@ -3,10 +3,15 @@ package io.github.kusoroadeolu.clique.components;
 import io.github.kusoroadeolu.clique.configuration.ParserConfiguration;
 import io.github.kusoroadeolu.clique.configuration.ProgressBarConfiguration;
 import io.github.kusoroadeolu.clique.configuration.ProgressBarPreset;
+import io.github.kusoroadeolu.clique.internal.utils.MiscUtils;
 import io.github.kusoroadeolu.clique.parser.MarkupParser;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
+
+import java.io.ByteArrayOutputStream;
+import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -256,5 +261,35 @@ class ProgressBarTest {
         ProgressBar bar = new ProgressBar(100, ProgressBarPreset.BLOCKS.getConfiguration());
         bar.tick(50, false);
         assertTrue(bar.get().contains("[00:"));
+    }
+
+    @Test
+    void testShorterBarOverwritesTheWholeOldLine() {
+        ProgressBarConfiguration config = ProgressBarConfiguration.builder()
+                .styleWhen(p -> p == 100, "[green]Done[/]")
+                .styleWhen(p -> p < 100, "[red]안녕[/] working")
+                .build();
+        ProgressBar bar = new ProgressBar(2, config);
+
+        assertEquals("안녕 working", MiscUtils.stripAnsi(rendered(bar.tick(false))).replace("\r", ""));
+        // 12 columns: the two Korean characters take two each
+        assertEquals("Done" + " ".repeat(8) + System.lineSeparator(),
+                MiscUtils.stripAnsi(rendered(bar.tick(false))).replace("\r", ""));
+    }
+
+    @Test
+    void testNothingIsAddedWhenTheBarDoesNotGetShorter() {
+        ProgressBarConfiguration config = ProgressBarConfiguration.builder().format(":progress/:total").build();
+        ProgressBar bar = new ProgressBar(10, config);
+
+        assertEquals("\r 1/10", rendered(bar.tick(false)));
+        assertEquals("\r 2/10", rendered(bar.tick(false)));
+        assertEquals("\r10/10" + System.lineSeparator(), rendered(bar.complete(false)));
+    }
+
+    private static String rendered(ProgressBar bar) {
+        var out = new ByteArrayOutputStream();
+        bar.render(new PrintStream(out, true, StandardCharsets.UTF_8));
+        return out.toString(StandardCharsets.UTF_8);
     }
 }
