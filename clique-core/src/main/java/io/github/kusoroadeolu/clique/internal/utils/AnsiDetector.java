@@ -66,10 +66,13 @@ public class AnsiDetector {
         String forceColor = System.getenv(FORCE_COLOR);
         if (forceColor != null && !forceColor.isEmpty()) return true;
 
-        String colorTerm = System.getenv(COLOR_TERM);
-        if (colorTerm != null) return true;
         String os = System.getProperty(OS_NAME, EMPTY).toLowerCase(Locale.ROOT);
         if (!consoleIsTerminal() && !os.contains(WIN)) return false;
+
+        // Tells what the terminal can do, but not that the output goes there:
+        // it is also set when the output goes to a file or another program
+        String colorTerm = System.getenv(COLOR_TERM);
+        if (colorTerm != null) return true;
 
         final String term = System.getenv(TERM);
         if (term == null) {
